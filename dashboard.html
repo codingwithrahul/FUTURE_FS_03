@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>User Dashboard | Glam Heaven</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body {
+  margin: 0;
+  background: #f4f4f4;
+  font-family: Arial, sans-serif;
+}
+
+/* HEADER */
+header {
+  background: #000;
+  padding: 14px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header img {
+  height: 45px;
+}
+
+.menu-icon {
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* DASHBOARD */
+.dashboard-container {
+  max-width: 1200px;
+  margin: 50px auto;
+  padding: 0 20px;
+}
+
+.welcome {
+  font-size: 26px;
+  margin-bottom: 25px;
+}
+
+/* USER CARD */
+.user-card {
+  background: #fff;
+  padding: 22px 25px;
+  border-radius: 14px;
+  box-shadow: 0 8px 25px rgba(0,0,0,.12);
+  margin-bottom: 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.user-details p {
+  margin: 6px 0;
+  font-size: 15px;
+}
+
+.logout-btn {
+  background: #910101;
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.logout-btn:hover {
+  background: #5c0000;
+}
+
+/* ACTION GRID */
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 22px;
+}
+
+.action-card {
+  background: #fff;
+  padding: 30px;
+  border-radius: 14px;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(0,0,0,.15);
+  cursor: pointer;
+  transition: transform .2s;
+}
+
+.action-card:hover {
+  transform: translateY(-6px);
+}
+
+.action-card i {
+  font-size: 38px;
+  color: #910101;
+  margin-bottom: 15px;
+}
+
+.action-card h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+/* HAMBURGER MENU (BASIC) */
+.side-menu {
+  position: fixed;
+  top: 0;
+  right: -260px;
+  width: 260px;
+  height: 100%;
+  background: #000;
+  padding: 25px;
+  transition: 0.3s;
+  z-index: 1000;
+}
+
+.side-menu a {
+  display: block;
+  color: #fff;
+  text-decoration: none;
+  margin-bottom: 18px;
+  font-size: 16px;
+}
+
+.side-menu.open {
+  right: 0;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+<header>
+  <img src="lo.png" alt="Glam Heaven" class="logo" />
+
+  <div class="header-right">
+
+    <!-- 🔔 Notification -->
+    <div class="icon-wrap" id="notifyWrap">
+      <i class="fa-solid fa-bell top-icon" id="notifyIcon"></i>
+      <span class="icon-badge" id="notifyBadge">0</span>
+    </div>
+
+    <!-- 🛒 Cart -->
+    <div class="icon-wrap" id="cartWrap">
+      <i class="fa-solid fa-cart-shopping top-icon" id="cartIcon"></i>
+      <span class="icon-badge" id="cartBadge">0</span>
+    </div>
+
+    <!-- 👤 Profile -->
+    <i class="fa-solid fa-user top-icon" id="profileIcon"></i>
+
+    <!-- ☰ Hamburger -->
+    <span class="menu-icon" onclick="toggleMenu()">&#9776;</span>
+  </div>
+</header>
+
+<!-- ================= SIDEBAR ================= -->
+<div class="menu-overlay" id="sidebar">
+  <button class="close-button" onclick="toggleMenu()">×</button>
+
+  <div class="menu-image">
+    <img src="menu1.jpg" alt="Sidebar Background" />
+
+    <div class="menu-links">
+
+      <div id="userInfo" style="display:none; color:white; margin-bottom:20px;">
+        <strong id="userName"></strong><br>
+        <small id="userEmail"></small>
+        <hr style="margin:15px 0; border-color:#555;">
+      </div>
+
+      <a href="index.html">HOME</a>
+      <a href="story.html">OUR STORY</a>
+      <a href="team.html">OUR TEAM</a>
+      <a href="service.html">OUR SERVICES</a>
+      <a href="product.html">PRODUCTS</a>
+      <a href="appointment.html">BOOK APPOINTMENT</a>
+      <a href="contact.html">CONTACT</a>
+
+      <a href="login.html" id="loginLink">LOGIN</a>
+
+      <hr id="userDivider" style="display:none; margin:15px 0; border-color:#555;">
+      <a href="dashboard.html" id="dashboardLink" style="display:none;">MY DASHBOARD</a>
+
+      <hr id="adminDivider" style="display:none; margin:15px 0; border-color:#555;">
+      <a href="admin.html" id="adminLink" style="display:none;">ADMIN DASHBOARD</a>
+
+      <a href="javascript:void(0)" id="logoutLink" style="display:none;">LOGOUT</a>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-container">
+
+  <div class="welcome">👋 Welcome to Glam Heaven</div>
+
+  <!-- USER INFO -->
+  <div class="user-card">
+    <div class="user-details">
+      <p><strong>👤 Name:</strong> <span id="userName">Loading...</span></p>
+      <p><strong>📧 Email:</strong> <span id="userEmail">Loading...</span></p>
+    </div>
+
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="action-grid">
+
+  <div class="action-card" onclick="location.href='appointment.html'">
+    <i class="fa-solid fa-calendar-check"></i>
+    <h3>Book Appointment</h3>
+  </div>
+
+  <div class="action-card" onclick="location.href='my-orders.html'">
+    <i class="fa-solid fa-box"></i>
+    <h3>My Orders</h3>
+  </div>
+
+  <div class="action-card" onclick="location.href='track-order.html'">
+    <i class="fa-solid fa-truck-fast"></i>
+    <h3>Track Order</h3>
+  </div>
+
+  <div class="action-card" onclick="location.href='product.html'">
+    <i class="fa-solid fa-bag-shopping"></i>
+    <h3>Shop Products</h3>
+  </div>
+
+  <!-- NOTICES -->
+  <div class="action-card" onclick="location.href='notices.html'">
+    <i class="fa-solid fa-bullhorn"></i>
+    <h3>Notices</h3>
+  </div>
+
+  <!-- NOTIFICATIONS -->
+  <div class="action-card" onclick="location.href='notifications.html'">
+    <i class="fa-solid fa-bell"></i>
+    <h3>Notifications</h3>
+  </div>
+
+  <!-- SALON SCHEDULE -->
+  <div class="action-card" onclick="location.href='salon-schedule.html'">
+    <i class="fa-solid fa-clock"></i>
+    <h3>Salon Schedule</h3>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="action-card" onclick="location.href='profile.html'">
+    <i class="fa-solid fa-user"></i>
+    <h3>My Profile</h3>
+  </div>
+
+</div>
+
+
+<!-- 🔥 FIREBASE AUTH -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } 
+  from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCStPpJ8VAUMWmdBBpSsEQ05tSTUGLNM5I",
+  authDomain: "glam-heaven.firebaseapp.com",
+  projectId: "glam-heaven",
+  appId: "1:173688696270:web:8761bb69237cdec3ae8f9f"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const userName = document.getElementById("userName");
+const userEmail = document.getElementById("userEmail");
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  userName.textContent = user.displayName || "Glam Heaven User";
+  userEmail.textContent = user.email;
+});
+
+window.logout = () => {
+  signOut(auth).then(() => {
+    window.location.href = "index.html";
+  });
+};
+
+window.toggleMenu = () => {
+  document.getElementById("sideMenu").classList.toggle("open");
+};
+</script>
+
+</body>
+</html>

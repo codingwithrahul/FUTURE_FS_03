@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Orders | Glam Heaven</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    .admin-container {
+      max-width: 1200px;
+      margin: 80px auto;
+      padding: 30px;
+    }
+
+    .order-card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 25px;
+      box-shadow: 0 6px 20px rgba(0,0,0,.1);
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+
+    .order-items {
+      margin: 15px 0;
+    }
+
+    .item {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .item img {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    select {
+      padding: 8px;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+
+    .status-pending { color: orange; }
+    .status-confirmed { color: blue; }
+    .status-delivered { color: green; }
+  </style>
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header>
+  <img src="lo.png" alt="Glam Heaven" class="logo" />
+
+  <div class="header-right">
+
+    <!-- 🔔 Notification -->
+    <div class="icon-wrap" id="notifyWrap">
+      <i class="fa-solid fa-bell top-icon" id="notifyIcon"></i>
+      <span class="icon-badge" id="notifyBadge">0</span>
+    </div>
+
+    <!-- 🛒 Cart -->
+    <div class="icon-wrap" id="cartWrap">
+      <i class="fa-solid fa-cart-shopping top-icon" id="cartIcon"></i>
+      <span class="icon-badge" id="cartBadge">0</span>
+    </div>
+
+    <!-- 👤 Profile -->
+    <i class="fa-solid fa-user top-icon" id="profileIcon"></i>
+
+    <!-- ☰ Hamburger -->
+    <span class="menu-icon" onclick="toggleMenu()">&#9776;</span>
+  </div>
+</header>
+
+<!-- ================= SIDEBAR ================= -->
+<div class="menu-overlay" id="sidebar">
+  <button class="close-button" onclick="toggleMenu()">×</button>
+
+  <div class="menu-image">
+    <img src="menu1.jpg" alt="Sidebar Background" />
+
+    <div class="menu-links">
+
+      <div id="userInfo" style="display:none; color:white; margin-bottom:20px;">
+        <strong id="userName"></strong><br>
+        <small id="userEmail"></small>
+        <hr style="margin:15px 0; border-color:#555;">
+      </div>
+
+      <a href="index.html">HOME</a>
+      <a href="story.html">OUR STORY</a>
+      <a href="team.html">OUR TEAM</a>
+      <a href="service.html">OUR SERVICES</a>
+      <a href="product.html">PRODUCTS</a>
+      <a href="appointment.html">BOOK APPOINTMENT</a>
+      <a href="contact.html">CONTACT</a>
+
+      <a href="login.html" id="loginLink">LOGIN</a>
+
+      <hr id="userDivider" style="display:none; margin:15px 0; border-color:#555;">
+      <a href="dashboard.html" id="dashboardLink" style="display:none;">MY DASHBOARD</a>
+
+      <hr id="adminDivider" style="display:none; margin:15px 0; border-color:#555;">
+      <a href="admin.html" id="adminLink" style="display:none;">ADMIN DASHBOARD</a>
+
+      <a href="javascript:void(0)" id="logoutLink" style="display:none;">LOGOUT</a>
+    </div>
+  </div>
+</div>
+
+<div class="admin-container">
+  <h2>📦 Customer Orders</h2>
+  <div id="orders"></div>
+</div>
+
+<!-- 🔥 FIREBASE ADMIN ORDERS -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { 
+    getFirestore, 
+    collection, 
+    getDocs, 
+    updateDoc, 
+    doc, 
+    query, 
+    orderBy 
+  } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCStPpJ8VAUMWmdBBpSsEQ05tSTUGLNM5I",
+    authDomain: "glam-heaven.firebaseapp.com",
+    projectId: "glam-heaven",
+    appId: "1:173688696270:web:8761bb69237cdec3ae8f9f"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const ordersDiv = document.getElementById("orders");
+
+  const q = query(
+    collection(db, "orders"),
+    orderBy("createdAt", "desc")
+  );
+
+  const snapshot = await getDocs(q);
+
+  snapshot.forEach(orderDoc => {
+    const o = orderDoc.data();
+    const id = orderDoc.id;
+
+    let itemsHTML = "";
+    o.items.forEach(i => {
+      itemsHTML += `
+        <div class="item">
+          <img src="${i.image}">
+          <div>
+            <strong>${i.name}</strong><br>
+            ₹${i.price} × ${i.qty}
+          </div>
+        </div>
+      `;
+    });
+
+    ordersDiv.innerHTML += `
+      <div class="order-card">
+        <div class="order-header">
+          <span>${o.name} (${o.phone})</span>
+          <select onchange="updateStatus('${id}', this.value)">
+            <option ${o.status==="Pending"?"selected":""}>Pending</option>
+            <option ${o.status==="Confirmed"?"selected":""}>Confirmed</option>
+            <option ${o.status==="Delivered"?"selected":""}>Delivered</option>
+          </select>
+        </div>
+
+        <p><strong>Address:</strong> ${o.address}</p>
+
+        <div class="order-items">
+          ${itemsHTML}
+        </div>
+
+        <p class="status-${o.status.toLowerCase()}">
+          Status: ${o.status}
+        </p>
+      </div>
+    `;
+  });
+
+  window.updateStatus = async (id, status) => {
+    await updateDoc(doc(db, "orders", id), { status });
+    alert("Order status updated");
+  };
+</script>
+
+</body>
+</html>

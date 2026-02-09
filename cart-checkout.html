@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Checkout | Glam Heaven</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body {
+  background:#f4f4f4;
+  font-family: Arial, sans-serif;
+  margin:0;
+}
+
+/* HEADER */
+header{
+  background:#000;
+  padding:10px 20px;
+}
+.logo{ height:50px; }
+
+/* LAYOUT */
+.checkout-wrapper{
+  max-width:1100px;
+  margin:60px auto;
+  background:#fff;
+  border-radius:14px;
+  box-shadow:0 15px 40px rgba(0,0,0,.15);
+  display:grid;
+  grid-template-columns: 1.2fr 1fr;
+  overflow:hidden;
+}
+
+@media(max-width:900px){
+  .checkout-wrapper{
+    grid-template-columns:1fr;
+  }
+}
+
+/* CART */
+.cart-section{
+  padding:30px;
+  border-right:1px solid #eee;
+}
+.cart-item{
+  display:flex;
+  gap:15px;
+  margin-bottom:20px;
+  border-bottom:1px solid #eee;
+  padding-bottom:15px;
+}
+.cart-item img{
+  width:90px;
+  height:90px;
+  object-fit:cover;
+  border-radius:8px;
+}
+.qty-btn{
+  padding:4px 10px;
+  cursor:pointer;
+}
+.remove{
+  color:#910101;
+  cursor:pointer;
+  font-size:14px;
+}
+
+/* CHECKOUT */
+.checkout-section{
+  padding:30px;
+}
+.checkout-section input,
+.checkout-section textarea{
+  width:100%;
+  padding:12px;
+  margin-bottom:15px;
+  border-radius:6px;
+  border:1px solid #ccc;
+}
+.total{
+  font-size:20px;
+  font-weight:bold;
+  margin-top:15px;
+}
+
+/* PAYMENT */
+.payment-box{
+  margin-top:20px;
+  padding:15px;
+  background:#f9f9f9;
+  border-radius:10px;
+}
+.payment-option{
+  margin-bottom:10px;
+}
+
+/* BUTTON */
+.place-order{
+  width:100%;
+  background:#910101;
+  color:#fff;
+  border:none;
+  padding:15px;
+  font-size:16px;
+  border-radius:8px;
+  cursor:pointer;
+}
+.place-order:hover{
+  background:#5c0000;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+<header>
+  <img src="lo.png" alt="Glam Heaven" class="logo" />
+
+  <div class="header-right">
+
+    <!-- 🔔 Notification -->
+    <div class="icon-wrap" id="notifyWrap">
+      <i class="fa-solid fa-bell top-icon" id="notifyIcon"></i>
+      <span class="icon-badge" id="notifyBadge">0</span>
+    </div>
+
+    <!-- 🛒 Cart -->
+    <div class="icon-wrap" id="cartWrap">
+      <i class="fa-solid fa-cart-shopping top-icon" id="cartIcon"></i>
+      <span class="icon-badge" id="cartBadge">0</span>
+    </div>
+
+    <!-- 👤 Profile -->
+    <i class="fa-solid fa-user top-icon" id="profileIcon"></i>
+
+    <!-- ☰ Hamburger -->
+    <span class="menu-icon" onclick="toggleMenu()">&#9776;</span>
+  </div>
+</header>
+
+<!-- ================= SIDEBAR ================= -->
+<div class="menu-overlay" id="sidebar">
+  <button class="close-button" onclick="toggleMenu()">×</button>
+
+  <div class="menu-image">
+    <img src="menu1.jpg" alt="Sidebar Background" />
+
+    <div class="menu-links">
+
+      <div id="userInfo" style="display:none; color:white; margin-bottom:20px;">
+        <strong id="userName"></strong><br>
+        <small id="userEmail"></small>
+        <hr style="margin:15px 0; border-color:#555;">
+      </div>
+
+      <a href="index.html">HOME</a>
+      <a href="story.html">OUR STORY</a>
+      <a href="team.html">OUR TEAM</a>
+      <a href="service.html">OUR SERVICES</a>
+      <a href="product.html">PRODUCTS</a>
+      <a href="appointment.html">BOOK APPOINTMENT</a>
+      <a href="contact.html">CONTACT</a>
+
+      <a href="login.html" id="loginLink">LOGIN</a>
+
+      <hr id="userDivider" style="display:none; margin:15px 0; border-color:#555;">
+      <a href="dashboard.html" id="dashboardLink" style="display:none;">MY DASHBOARD</a>
+
+      <hr id="adminDivider" style="display:none; margin:15px 0; border-color:#555;">
+      <a href="admin.html" id="adminLink" style="display:none;">ADMIN DASHBOARD</a>
+
+      <a href="javascript:void(0)" id="logoutLink" style="display:none;">LOGOUT</a>
+    </div>
+  </div>
+</div>
+
+<div class="checkout-wrapper">
+
+  <!-- CART -->
+  <div class="cart-section">
+    <h2>Your Cart</h2>
+    <div id="cartItems"></div>
+    <div class="total">Total: ₹<span id="cartTotal">0</span></div>
+  </div>
+
+  <!-- CHECKOUT -->
+  <div class="checkout-section">
+    <h2>Delivery Details</h2>
+
+    <input id="name" placeholder="Full Name">
+    <input id="phone" placeholder="Phone Number">
+    <textarea id="address" rows="4" placeholder="Delivery Address"></textarea>
+
+    <div class="payment-box">
+      <h3>Payment Method</h3>
+
+      <div class="payment-option">
+        <input type="radio" name="pay" checked>
+        <label>Pay via Razorpay (UPI / Card)</label>
+      </div>
+
+      <div class="payment-option">
+        <input type="radio" name="pay">
+        <label>Pay via QR (Manual)</label>
+        <br><br>
+        <img src="qr.png" width="180">
+      </div>
+    </div>
+
+    <button class="place-order" onclick="placeOrder()">Place Order</button>
+  </div>
+
+</div>
+
+<!-- 🔥 CART LOGIC -->
+<script>
+function getCart(){
+  return JSON.parse(localStorage.getItem("cart")) || [];
+}
+
+function saveCart(cart){
+  localStorage.setItem("cart", JSON.stringify(cart));
+  loadCart();
+}
+
+function loadCart(){
+  const cart = getCart();
+  const box = document.getElementById("cartItems");
+  const totalEl = document.getElementById("cartTotal");
+
+  if(cart.length === 0){
+    alert("Cart is empty");
+    location.href="product.html";
+    return;
+  }
+
+  let total=0;
+  box.innerHTML="";
+
+  cart.forEach(i=>{
+    total+=i.price*i.qty;
+    box.innerHTML+=`
+      <div class="cart-item">
+        <img src="${i.image}">
+        <div>
+          <strong>${i.name}</strong><br>
+          ₹${i.price}<br>
+          <button class="qty-btn" onclick="qty('${i.id}',-1)">−</button>
+          ${i.qty}
+          <button class="qty-btn" onclick="qty('${i.id}',1)">+</button>
+          <br>
+          <span class="remove" onclick="removeItem('${i.id}')">Remove</span>
+        </div>
+      </div>
+    `;
+  });
+
+  totalEl.textContent=total;
+}
+
+function qty(id,change){
+  let cart=getCart();
+  const item=cart.find(i=>i.id===id);
+  if(!item) return;
+  item.qty+=change;
+  if(item.qty<=0) cart=cart.filter(i=>i.id!==id);
+  saveCart(cart);
+}
+
+function removeItem(id){
+  saveCart(getCart().filter(i=>i.id!==id));
+}
+
+loadCart();
+</script>
+
+<!-- 🔥 FIRESTORE ORDER SAVE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyCStPpJ8VAUMWmdBBpSsEQ05tSTUGLNM5I",
+  authDomain:"glam-heaven.firebaseapp.com",
+  projectId:"glam-heaven",
+  appId:"1:173688696270:web:8761bb69237cdec3ae8f9f"
+};
+
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+
+window.placeOrder=async()=>{
+  const name=nameEl.value=nameEl=document.getElementById("name").value.trim();
+  const phone=document.getElementById("phone").value.trim();
+  const address=document.getElementById("address").value.trim();
+  const cart=JSON.parse(localStorage.getItem("cart"))||[];
+
+  if(!name||!phone||!address){
+    alert("Fill all details");
+    return;
+  }
+
+  await addDoc(collection(db,"orders"),{
+    name, phone, address,
+    status:"Pending",
+    items:cart,
+    createdAt:serverTimestamp()
+  });
+
+  localStorage.removeItem("cart");
+  alert("Order placed successfully ✅");
+  location.href="track-order.html";
+};
+</script>
+
+</body>
+</html>

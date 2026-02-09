@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cancel Requests | Admin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 40px;
+    }
+
+    h1 {
+      margin-bottom: 25px;
+    }
+
+    .order {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,.1);
+    }
+
+    .item {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .item img {
+      width: 50px;
+      height: 50px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+
+    .actions {
+      margin-top: 15px;
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .approve {
+      background: green;
+      color: #fff;
+    }
+
+    .reject {
+      background: #910101;
+      color: #fff;
+    }
+
+    .empty {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header>
+  <img src="lo.png" alt="Glam Heaven" class="logo" />
+
+  <div class="header-right">
+
+    <!-- 🔔 Notification -->
+    <div class="icon-wrap" id="notifyWrap">
+      <i class="fa-solid fa-bell top-icon" id="notifyIcon"></i>
+      <span class="icon-badge" id="notifyBadge">0</span>
+    </div>
+
+    <!-- 🛒 Cart -->
+    <div class="icon-wrap" id="cartWrap">
+      <i class="fa-solid fa-cart-shopping top-icon" id="cartIcon"></i>
+      <span class="icon-badge" id="cartBadge">0</span>
+    </div>
+
+    <!-- 👤 Profile -->
+    <i class="fa-solid fa-user top-icon" id="profileIcon"></i>
+
+    <!-- ☰ Hamburger -->
+    <span class="menu-icon" onclick="toggleMenu()">&#9776;</span>
+  </div>
+</header>
+
+<!-- ================= SIDEBAR ================= -->
+<div class="menu-overlay" id="sidebar">
+  <button class="close-button" onclick="toggleMenu()">×</button>
+
+  <div class="menu-image">
+    <img src="menu1.jpg" alt="Sidebar Background" />
+
+    <div class="menu-links">
+
+      <div id="userInfo" style="display:none; color:white; margin-bottom:20px;">
+        <strong id="userName"></strong><br>
+        <small id="userEmail"></small>
+        <hr style="margin:15px 0; border-color:#555;">
+      </div>
+
+      <a href="index.html">HOME</a>
+      <a href="story.html">OUR STORY</a>
+      <a href="team.html">OUR TEAM</a>
+      <a href="service.html">OUR SERVICES</a>
+      <a href="product.html">PRODUCTS</a>
+      <a href="appointment.html">BOOK APPOINTMENT</a>
+      <a href="contact.html">CONTACT</a>
+
+      <a href="login.html" id="loginLink">LOGIN</a>
+
+      <hr id="userDivider" style="display:none; margin:15px 0; border-color:#555;">
+      <a href="dashboard.html" id="dashboardLink" style="display:none;">MY DASHBOARD</a>
+
+      <hr id="adminDivider" style="display:none; margin:15px 0; border-color:#555;">
+      <a href="admin.html" id="adminLink" style="display:none;">ADMIN DASHBOARD</a>
+
+      <a href="javascript:void(0)" id="logoutLink" style="display:none;">LOGOUT</a>
+    </div>
+  </div>
+</div>
+
+<h1>❌ Cancel Requests</h1>
+
+<div id="orders"></div>
+
+<script type="module">
+/* ================= FIREBASE IMPORTS ================= */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import {
+  getFirestore,
+  collection,
+  query,
+  where,
+  getDocs,
+  updateDoc,
+  doc
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+/* ================= CONFIG ================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyCStPpJ8VAUMWmdBBpSsEQ05tSTUGLNM5I",
+  authDomain: "glam-heaven.firebaseapp.com",
+  projectId: "glam-heaven",
+  appId: "1:173688696270:web:8761bb69237cdec3ae8f9f"
+};
+
+const ADMIN_EMAIL = "rahulhrojasara@gmail.com";
+
+/* ================= INIT ================= */
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+/* ================= NAV ELEMENTS ================= */
+const notifyWrap   = document.getElementById("notifyWrap");
+const cartWrap     = document.getElementById("cartWrap");
+const profileIcon  = document.getElementById("profileIcon");
+
+const loginLink     = document.getElementById("loginLink");
+const logoutLink    = document.getElementById("logoutLink");
+const dashboardLink = document.getElementById("dashboardLink");
+const adminLink     = document.getElementById("adminLink");
+const userDivider   = document.getElementById("userDivider");
+const adminDivider  = document.getElementById("adminDivider");
+const userInfo      = document.getElementById("userInfo");
+const userName      = document.getElementById("userName");
+const userEmail     = document.getElementById("userEmail");
+
+const ordersContainer = document.getElementById("orders");
+
+/* ================= AUTH + ADMIN PROTECTION ================= */
+onAuthStateChanged(auth, async (user) => {
+
+  /* RESET NAV */
+  loginLink.style.display     = "block";
+  logoutLink.style.display    = "none";
+  dashboardLink.style.display = "none";
+  adminLink.style.display     = "none";
+  userDivider.style.display   = "none";
+  adminDivider.style.display  = "none";
+  userInfo.style.display      = "none";
+
+  notifyWrap.style.display  = "inline-block";
+  cartWrap.style.display    = "inline-block";
+  profileIcon.style.display = "inline-block";
+
+  /* NOT LOGGED IN */
+  if (!user) {
+    alert("Access denied ❌");
+    location.href = "index.html";
+    return;
+  }
+
+  /* COMMON LOGGED-IN */
+  loginLink.style.display  = "none";
+  logoutLink.style.display = "block";
+  userInfo.style.display   = "block";
+  userName.textContent    = user.displayName || "Admin";
+  userEmail.textContent   = user.email;
+
+  /* ADMIN ONLY */
+  if (user.email !== ADMIN_EMAIL) {
+    alert("Admin access only ❌");
+    location.href = "index.html";
+    return;
+  }
+
+  /* ADMIN NAV */
+  adminDivider.style.display = "block";
+  adminLink.style.display    = "block";
+  notifyWrap.style.display   = "none";
+  cartWrap.style.display     = "none";
+
+  profileIcon.onclick = () => location.href = "admin.html";
+
+  /* LOAD DATA */
+  loadCancelRequests();
+});
+
+/* ================= LOGOUT ================= */
+logoutLink.onclick = () => {
+  signOut(auth).then(() => location.href = "index.html");
+};
+
+/* ================= LOAD CANCEL REQUESTS ================= */
+async function loadCancelRequests() {
+  ordersContainer.innerHTML = "";
+
+  const q = query(
+    collection(db, "orders"),
+    where("status", "==", "Cancel Requested")
+  );
+
+  const snapshot = await getDocs(q);
+
+  if (snapshot.empty) {
+    ordersContainer.innerHTML = `
+      <div class="empty">
+        No cancel requests right now ✅
+      </div>
+    `;
+    return;
+  }
+
+  snapshot.forEach(d => {
+    const o = d.data();
+
+    let itemsHTML = "";
+    o.items.forEach(i => {
+      itemsHTML += `
+        <div class="item">
+          <img src="${i.image}">
+          <div>
+            ${i.name}<br>
+            ₹${i.price} × ${i.qty}
+          </div>
+        </div>
+      `;
+    });
+
+    ordersContainer.innerHTML += `
+      <div class="order">
+        <p><strong>Name:</strong> ${o.name}</p>
+        <p><strong>Phone:</strong> ${o.phone}</p>
+        <p><strong>Address:</strong> ${o.address}</p>
+
+        ${itemsHTML}
+
+        <div class="actions">
+          <button class="approve" onclick="approveCancel('${d.id}')">
+            Approve Cancel
+          </button>
+          <button class="reject" onclick="rejectCancel('${d.id}')">
+            Reject Cancel
+          </button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+/* ================= ACTIONS ================= */
+window.approveCancel = async (id) => {
+  if (!confirm("Approve cancellation?")) return;
+  await updateDoc(doc(db, "orders", id), { status: "Cancelled" });
+  alert("Order cancelled ❌");
+  loadCancelRequests();
+};
+
+window.rejectCancel = async (id) => {
+  if (!confirm("Reject cancellation request?")) return;
+  await updateDoc(doc(db, "orders", id), { status: "Confirmed" });
+  alert("Cancel request rejected");
+  loadCancelRequests();
+};
+
+/* ================= SIDEBAR ================= */
+window.toggleMenu = () => {
+  const sidebar = document.getElementById("sidebar");
+  sidebar.style.display =
+    sidebar.style.display === "block" ? "none" : "block";
+};
+</script>
+
+</body>
+</html>

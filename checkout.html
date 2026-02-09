@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Checkout | Glam Heaven</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+}
+
+/* HEADER */
+header {
+  background: #000;
+  padding: 12px 20px;
+}
+
+header img {
+  height: 45px;
+}
+
+/* CONTAINER */
+.checkout-container {
+  max-width: 1100px;
+  margin: 50px auto;
+  background: #fff;
+  padding: 30px;
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 30px;
+}
+
+/* ORDER SUMMARY */
+.order-summary h2,
+.checkout-form h2 {
+  margin-bottom: 20px;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 10px;
+}
+
+.order-item {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 15px;
+  align-items: center;
+}
+
+.order-item img {
+  width: 70px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.order-item strong {
+  display: block;
+}
+
+.total {
+  font-size: 22px;
+  font-weight: bold;
+  margin-top: 20px;
+  text-align: right;
+}
+
+/* FORM */
+.checkout-form input,
+.checkout-form textarea {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 15px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+}
+
+.checkout-form textarea {
+  resize: none;
+}
+
+/* PAY BUTTON */
+.pay-btn {
+  width: 100%;
+  padding: 15px;
+  background: #910101;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.pay-btn:hover {
+  background: #5c0000;
+}
+
+/* MOBILE */
+@media (max-width: 900px) {
+  .checkout-container {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<!-- HEADER -->
+<header>
+  <img src="lo.png" class="logo" alt="Glam Heaven">
+
+  <div class="header-right">
+
+    <!-- Notification -->
+    <div class="icon-wrap" id="notifyWrap">
+      <i class="fa-solid fa-bell" id="notifyIcon"></i>
+      <span class="icon-badge" id="notifyBadge">0</span>
+    </div>
+
+    <!-- Cart -->
+    <div class="icon-wrap" id="cartWrap">
+      <i class="fa-solid fa-cart-shopping" id="cartIcon"></i>
+      <span class="icon-badge" id="cartBadge">0</span>
+    </div>
+
+    <!-- Profile -->
+    <i class="fa-solid fa-user" id="profileIcon"></i>
+
+    <!-- Hamburger -->
+    <span class="menu-icon" onclick="toggleMenu()">&#9776;</span>
+  </div>
+</header>
+
+<div class="checkout-container">
+
+  <!-- ORDER SUMMARY -->
+  <div class="order-summary">
+    <h2>🧾 Your Order</h2>
+    <div id="orderItems"></div>
+    <div class="total">Total: ₹<span id="orderTotal">0</span></div>
+  </div>
+
+  <!-- CUSTOMER DETAILS -->
+  <div class="checkout-form">
+    <h2>📦 Delivery Details</h2>
+
+    <input type="text" id="name" placeholder="Full Name" required>
+    <input type="tel" id="phone" placeholder="Phone Number" required>
+    <input type="email" id="email" placeholder="Email Address">
+    <input type="text" id="pincode" placeholder="Pincode" required>
+    <textarea id="address" rows="4" placeholder="Full Delivery Address" required></textarea>
+
+    <button class="pay-btn" onclick="payNow()">Pay Now via UPI</button>
+  </div>
+
+</div>
+
+<!-- 🔥 FIREBASE + ORDER SAVE -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } 
+    from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCStPpJ8VAUMWmdBBpSsEQ05tSTUGLNM5I",
+    authDomain: "glam-heaven.firebaseapp.com",
+    projectId: "glam-heaven",
+    appId: "1:173688696270:web:8761bb69237cdec3ae8f9f"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const cart = JSON.parse(localStorage.getItem("cart")) || [];
+  const orderItems = document.getElementById("orderItems");
+  const orderTotal = document.getElementById("orderTotal");
+
+  let total = 0;
+
+  if (cart.length === 0) {
+    alert("Cart is empty");
+    window.location.href = "product.html";
+  }
+
+  cart.forEach(item => {
+    total += item.price * item.qty;
+    orderItems.innerHTML += `
+      <div class="order-item">
+        <img src="${item.image}">
+        <div>
+          <strong>${item.name}</strong>
+          ₹${item.price} × ${item.qty}
+        </div>
+      </div>
+    `;
+  });
+
+  orderTotal.textContent = total;
+
+  window.payNow = async () => {
+    const name = document.getElementById("name").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const address = document.getElementById("address").value.trim();
+    const pincode = document.getElementById("pincode").value.trim();
+
+    if (!name || !phone || !address || !pincode) {
+      alert("Please fill all required fields");
+      return;
+    }
+
+    // 🔗 UPI DEEP LINK (replace with your UPI ID)
+    const upiId = "irahulrojasara09@okicici";
+    const upiUrl = `upi://pay?pa=${upiId}&pn=Glam%20Heaven&am=${total}&cu=INR`;
+
+    // SAVE ORDER
+    await addDoc(collection(db, "orders"), {
+      name,
+      phone,
+      email,
+      address,
+      pincode,
+      items: cart,
+      status: "Pending",
+      createdAt: serverTimestamp()
+    });
+
+    localStorage.removeItem("cart");
+
+    // OPEN UPI APP
+    window.location.href = upiUrl;
+  };
+</script>
+
+</body>
+</html>

@@ -1,0 +1,67 @@
+<header>
+  <img src="lo.png" alt="Glam Heaven" class="logo" />
+
+  <div class="header-right">
+
+    <!-- 🔔 Notification -->
+    <div class="icon-wrap" id="notifyWrap">
+      <i class="fa-solid fa-bell top-icon" id="notifyIcon"></i>
+      <span class="icon-badge" id="notifyBadge">0</span>
+    </div>
+
+    <!-- 🛒 Cart -->
+    <div class="icon-wrap" id="cartWrap">
+      <i class="fa-solid fa-cart-shopping top-icon" id="cartIcon"></i>
+      <span class="icon-badge" id="cartBadge">0</span>
+    </div>
+
+    <!-- 👤 Profile -->
+    <i class="fa-solid fa-user top-icon" id="profileIcon"></i>
+
+    <!-- ☰ Hamburger -->
+    <span class="menu-icon" onclick="toggleMenu()">&#9776;</span>
+  </div>
+</header>
+
+<!-- Sidebar Menu -->
+<div class="menu-overlay" id="sidebar">
+  <button class="close-button" onclick="toggleMenu()">×</button>
+
+  <div class="menu-image">
+    <img src="menu1.jpg" alt="Sidebar Background" />
+
+    <div class="menu-links">
+
+      <!-- User Info -->
+      <div id="userInfo" style="display:none; color:white; margin-bottom:20px;">
+        <strong id="userName"></strong><br>
+        <small id="userEmail"></small>
+        <hr style="margin:15px 0; border-color:#555;">
+      </div>
+
+      <!-- MAIN -->
+      <a href="index.html">HOME</a>
+      <a href="story.html">OUR STORY</a>
+      <a href="team.html">OUR TEAM</a>
+      <a href="service.html">OUR SERVICES</a>
+      <a href="product.html">PRODUCTS</a>
+      <a href="appointment.html">BOOK APPOINTMENT</a>
+      <a href="contact.html">CONTACT</a>
+
+      <!-- LOGIN -->
+      <a href="login.html" id="loginLink">LOGIN</a>
+
+      <!-- CUSTOMER -->
+      <hr id="userDivider" style="display:none; margin:15px 0; border-color:#555;">
+      <a href="dashboard.html" id="dashboardLink" style="display:none;">MY DASHBOARD</a>
+
+      <!-- ADMIN -->
+      <hr id="adminDivider" style="display:none; margin:15px 0; border-color:#555;">
+      <a href="admin.html" id="adminLink" style="display:none;">ADMIN DASHBOARD</a>
+
+      <!-- LOGOUT -->
+      <a href="javascript:void(0)" id="logoutLink" style="display:none;">LOGOUT</a>
+
+    </div>
+  </div>
+</div>

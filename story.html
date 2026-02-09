@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Our Story</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <img src="lo.png" class="logo" alt="Glam Heaven">
+
+  <div class="header-right">
+
+    <!-- Notification -->
+    <div class="icon-wrap" id="notifyWrap">
+      <i class="fa-solid fa-bell" id="notifyIcon"></i>
+      <span class="icon-badge" id="notifyBadge">0</span>
+    </div>
+
+    <!-- Cart -->
+    <div class="icon-wrap" id="cartWrap">
+      <i class="fa-solid fa-cart-shopping" id="cartIcon"></i>
+      <span class="icon-badge" id="cartBadge">0</span>
+    </div>
+
+    <!-- Profile -->
+    <i class="fa-solid fa-user" id="profileIcon"></i>
+
+    <!-- Hamburger -->
+    <span class="menu-icon" onclick="toggleMenu()">&#9776;</span>
+  </div>
+</header>
+
+  <!-- Booking Section  in the book -->
+  <article class="book-content">
+    <div class="book-cover"></div>
+    <div class="book-page">
+      <h1>Be wise while counting</h1>
+      <p>
+        Glam Heven was founded in 2025 with the goal of providing a welcoming space for beauty and self-care. What began as a small, local salon has grown into a trusted name in the community. Over the years, we’ve expanded our services and team, always prioritizing quality and personal care. We’re proud to continue serving our clients, helping them look and feel their best.       
+      </p>
+    </div>
+  </article>
+</body>
+
+  <!-- Welcome Section -->
+  <section class="image-text-section">
+    <div class="image-side">
+    </div>
+    <div class="text-side">
+      <h2>Welcome to Our Salon</h2>
+      <p>
+        Experience the ultimate pampering in our modern salon.<br>
+        From haircuts to spa treatments, we’ve got everything<br>
+        to make you feel refreshed and fabulous.
+      </p>
+    </div>
+  </section>
+
+  <!-- Story Section -->
+  <section class="image-text-section reverse">
+    <div class="text-side">
+      <h2>Your Beauty, Our Passion</h2>
+      <p>
+        At Glam Heaven Salon, we’ve always believed that beauty isn’t just about appearance; 
+        <br>it’s about how you feel. Founded in 2025, our salon was created with one goal <br>
+        in mind: to offer a relaxing space where everyone could look and feel their best. From a small,<br>
+        cozy start to a well-loved neighborhood spot, we’ve built a reputation for exceptional service and a <br>
+      </p>
+    </div>
+    <div class="image-side">
+      <img src="colorgirl.jpg" alt="Salon Image">
+    </div>
+  </section>
+
+<!--Footer Start-->
+<footer class="footer">
+  <div class="footer-container">
+
+    <!-- Logo -->
+    <div class="footer-col">
+      <img src="lo.png" class="footer-logo" alt="Logo">
+      <p class="tagline">Love begins with you</p>
+
+      <p class="download-text">Download the app now</p>
+      <div class="store-buttons">
+        <img src="appstore.png" alt="App Store">
+        <img src="playstore.png" alt="Play Store">
+      </div>
+    </div>
+
+    <!-- Contact -->
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+
+      <div class="contact-item">
+        <i class="fa-solid fa-comment-dots"></i>
+        <span>12345 67890</span>
+      </div>
+
+      <div class="contact-item">
+        <i class="fa-solid fa-phone"></i>
+        <span>09876 54321</span>
+      </div>
+
+      <div class="contact-item">
+        <i class="fa-solid fa-envelope"></i>
+        <span>customercare@glamheaven.com</span>
+      </div>
+
+      <div class="social-icons">
+        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="#"><i class="fa-brands fa-whatsapp"></i></a>
+        <a href="#"><i class="fa-brands fa-youtube"></i></a>
+      </div>
+    </div>
+
+    <!-- Address -->
+    <div class="footer-col">
+      <h4>Address</h4>
+      <p>
+        Time Square, Sheetal Park,<br>
+        150 Feet Ring Road,<br>
+        Rajkot, Gujarat<br>
+        Pin Code – 360001
+      </p>
+    </div>
+
+  </div>
+</footer>
+ <!--Footer End-->
+
+  <script>
+    function toggleMenu() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.style.display = sidebar.style.display === 'block' ? 'none' : 'block';
+    }
+  </script>
+
+</body>
+</html>

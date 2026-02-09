@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Products | Glam Heaven</title>
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    /* ================= BASE ================= */
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #fff;
+      color: #000;
+    }
+
+    /* ================= HEADER ================= */
+    header {
+      background: #000;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      height: 45px;
+    }
+
+    .header-icons {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .menu-icon {
+      font-size: 28px;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    /* CART ICON */
+    .cart-icon {
+      position: relative;
+      color: white;
+      font-size: 22px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .cart-badge {
+      position: absolute;
+      top: -6px;
+      right: -10px;
+      background: red;
+      color: white;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 50%;
+      display: none;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .menu-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 999;
+    }
+
+    .menu-links {
+      position: absolute;
+      top: 50%;
+      right: 10%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .menu-links a {
+      color: white;
+      font-size: 22px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .menu-links a:hover {
+      color: red;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      font-size: 30px;
+      background: white;
+      border: none;
+      cursor: pointer;
+      padding: 4px 12px;
+    }
+
+    /* ================= HERO ================= */
+    .product-hero {
+      background: #000;
+      color: #fff;
+      padding: 80px 20px;
+      text-align: center;
+    }
+
+    .product-hero h1 {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+
+    .product-hero p {
+      color: #ccc;
+      font-size: 16px;
+    }
+
+    /* ================= PRODUCTS ================= */
+    .product-section {
+      padding: 60px 40px;
+      background: #fff;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 30px;
+      max-width: 1200px;
+      margin: auto;
+      justify-items: center;
+    }
+
+    .product-card {
+      background: #000;
+      color: #fff;
+      border-radius: 14px;
+      max-width: 320px;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+    }
+
+    .product-card img {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+    }
+
+    .product-info {
+      padding: 20px;
+      text-align: center;
+    }
+
+    .product-info h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    .product-info p {
+      font-size: 14px;
+      color: #bbb;
+      margin-bottom: 10px;
+    }
+
+    .price {
+      color: #ff3c3c;
+      font-weight: bold;
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+
+    /* QTY */
+    .qty-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .qty-btn {
+      background: #222;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    /* ACTION BUTTONS */
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .action-buttons button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .add-cart {
+      background: #910101;
+      color: white;
+    }
+
+    .add-cart:hover {
+      background: #5c0000;
+    }
+
+    .buy-now {
+      background: white;
+      color: black;
+    }
+
+    .buy-now:hover {
+      background: #ddd;
+    }
+
+    /* ================= FOOTER ================= */
+    footer {
+      background: #000;
+      color: white;
+      text-align: center;
+      padding: 40px;
+    }
+  </style>
+</head>
+
+<body>
+<!-- ================= HEADER ================= -->
+<header>
+  <img src="lo.png" alt="Glam Heaven" class="logo" />
+
+  <div class="header-right">
+
+    <!-- 🔔 Notification -->
+    <div class="icon-wrap" id="notifyWrap">
+      <i class="fa-solid fa-bell top-icon" id="notifyIcon"></i>
+      <span class="icon-badge" id="notifyBadge">0</span>
+    </div>
+
+    <!-- 🛒 Cart -->
+    <div class="icon-wrap" id="cartWrap">
+      <i class="fa-solid fa-cart-shopping top-icon" id="cartIcon"></i>
+      <span class="icon-badge" id="cartBadge">0</span>
+    </div>
+
+    <!-- 👤 Profile -->
+    <i class="fa-solid fa-user top-icon" id="profileIcon"></i>
+
+    <!-- ☰ Hamburger -->
+    <span class="menu-icon" onclick="toggleMenu()">&#9776;</span>
+  </div>
+</header>
+
+<!-- ================= SIDEBAR ================= -->
+<div class="menu-overlay" id="sidebar">
+  <button class="close-button" onclick="toggleMenu()">×</button>
+
+  <div class="menu-image">
+    <img src="menu1.jpg" alt="Sidebar Background" />
+
+    <div class="menu-links">
+
+      <div id="userInfo" style="display:none; color:white; margin-bottom:20px;">
+        <strong id="userName"></strong><br>
+        <small id="userEmail"></small>
+        <hr style="margin:15px 0; border-color:#555;">
+      </div>
+
+      <a href="index.html">HOME</a>
+      <a href="story.html">OUR STORY</a>
+      <a href="team.html">OUR TEAM</a>
+      <a href="service.html">OUR SERVICES</a>
+      <a href="product.html">PRODUCTS</a>
+      <a href="appointment.html">BOOK APPOINTMENT</a>
+      <a href="contact.html">CONTACT</a>
+
+      <a href="login.html" id="loginLink">LOGIN</a>
+
+      <hr id="userDivider" style="display:none; margin:15px 0; border-color:#555;">
+      <a href="dashboard.html" id="dashboardLink" style="display:none;">MY DASHBOARD</a>
+
+      <hr id="adminDivider" style="display:none; margin:15px 0; border-color:#555;">
+      <a href="admin.html" id="adminLink" style="display:none;">ADMIN DASHBOARD</a>
+
+      <a href="javascript:void(0)" id="logoutLink" style="display:none;">LOGOUT</a>
+    </div>
+  </div>
+</div>
+
+<!-- ================= HERO ================= -->
+<section class="product-hero">
+  <h1>Beauty Products</h1>
+  <p>Professional salon products, trusted by Glam Heaven</p>
+</section>
+
+<!-- ================= PRODUCTS ================= -->
+<section class="product-section">
+  <div class="product-grid" id="productGrid"></div>
+</section>
+
+<footer>
+  © Glam Heaven
+</footer>
+
+<script type="module">
+/* ================= FIREBASE IMPORTS ================= */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut }
+from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import {
+  getFirestore,
+  collection,
+  getDocs,
+  query,
+  where
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+/* ================= CONFIG ================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyCStPpJ8VAUMWmdBBpSsEQ05tSTUGLNM5I",
+  authDomain: "glam-heaven.firebaseapp.com",
+  projectId: "glam-heaven",
+  appId: "1:173688696270:web:8761bb69237cdec3ae8f9f"
+};
+
+const ADMIN_EMAIL = "rahulhrojasara@gmail.com";
+
+/* ================= INIT ================= */
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+/* ================= GLOBAL USER ================= */
+let currentUser = null;
+
+/* ================= NAV ELEMENTS ================= */
+const notifyWrap   = document.getElementById("notifyWrap");
+const cartWrap     = document.getElementById("cartWrap");
+const profileIcon  = document.getElementById("profileIcon");
+const cartBadge    = document.getElementById("cartBadge");
+
+const loginLink     = document.getElementById("loginLink");
+const logoutLink    = document.getElementById("logoutLink");
+const dashboardLink = document.getElementById("dashboardLink");
+const adminLink     = document.getElementById("adminLink");
+const userDivider   = document.getElementById("userDivider");
+const adminDivider  = document.getElementById("adminDivider");
+const userInfo      = document.getElementById("userInfo");
+const userName      = document.getElementById("userName");
+const userEmail     = document.getElementById("userEmail");
+
+/* ================= AUTH STATE ================= */
+onAuthStateChanged(auth, (user) => {
+  currentUser = user || null;
+
+  /* RESET */
+  loginLink.style.display     = "block";
+  logoutLink.style.display    = "none";
+  dashboardLink.style.display = "none";
+  adminLink.style.display     = "none";
+  userDivider.style.display   = "none";
+  adminDivider.style.display  = "none";
+  userInfo.style.display      = "none";
+
+  notifyWrap.style.display  = "inline-block";
+  cartWrap.style.display    = "inline-block";
+  profileIcon.style.display = "inline-block";
+
+  /* VISITOR */
+  if (!user) {
+    notifyWrap.onclick  = () => location.href = "login.html";
+    cartWrap.onclick    = () => location.href = "login.html";
+    profileIcon.onclick = () => location.href = "login.html";
+    return;
+  }
+
+  /* COMMON LOGGED-IN */
+  loginLink.style.display  = "none";
+  logoutLink.style.display = "block";
+  userInfo.style.display   = "block";
+  userName.textContent    = user.displayName || "Glam Heaven User";
+  userEmail.textContent   = user.email;
+
+  /* ADMIN */
+  if (user.email === ADMIN_EMAIL) {
+    adminDivider.style.display = "block";
+    adminLink.style.display    = "block";
+    notifyWrap.style.display  = "none";
+    cartWrap.style.display    = "none";
+    profileIcon.onclick = () => location.href = "admin.html";
+    return;
+  }
+
+  /* USER */
+  userDivider.style.display   = "block";
+  dashboardLink.style.display = "block";
+  notifyWrap.onclick  = () => location.href = "notification.html";
+  cartWrap.onclick    = () => location.href = "cart.html";
+  profileIcon.onclick = () => location.href = "dashboard.html";
+});
+
+/* ================= LOGOUT ================= */
+logoutLink.onclick = () => {
+  signOut(auth).then(() => location.href = "index.html");
+};
+
+/* ================= PRODUCTS ================= */
+const grid = document.getElementById("productGrid");
+
+async function loadProducts() {
+  if (!grid) return;
+
+  const q = query(collection(db, "products"), where("active", "==", true));
+  const snap = await getDocs(q);
+
+  grid.innerHTML = "";
+
+  snap.forEach(d => {
+    const p = d.data();
+    const id = d.id;
+
+    grid.innerHTML += `
+      <div class="product-card">
+        <img src="${p.image || 'img/placeholder.jpg'}">
+        <div class="product-info">
+          <h3>${p.name}</h3>
+          <p>${p.description || ""}</p>
+          <div class="price">₹${p.price}</div>
+
+          <div class="qty-box">
+            <button onclick="changeQty('${id}',-1)">−</button>
+            <span id="qty-${id}">1</span>
+            <button onclick="changeQty('${id}',1)">+</button>
+          </div>
+
+          <div class="action-buttons">
+            <button onclick="secureAddToCart('${id}','${p.name}',${p.price},'${p.image || ""}')">
+              Add to Cart
+            </button>
+            <button onclick="secureBuyNow('${id}','${p.name}',${p.price},'${p.image || ""}')">
+              Buy Now
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+}
+loadProducts();
+
+/* ================= CART HELPERS ================= */
+window.getCart = () => JSON.parse(localStorage.getItem("cart")) || [];
+
+window.saveCart = (cart) => {
+  localStorage.setItem("cart", JSON.stringify(cart));
+  updateCartBadge();
+};
+
+window.updateCartBadge = () => {
+  const cart = getCart();
+  const count = cart.reduce((s,i)=>s+i.qty,0);
+  cartBadge.textContent = count;
+  cartBadge.style.display = count > 0 ? "inline-block" : "none";
+};
+
+window.changeQty = (id, delta) => {
+  const el = document.getElementById("qty-"+id);
+  if (!el) return;
+  let q = Math.max(1, parseInt(el.textContent)+delta);
+  el.textContent = q;
+};
+
+window.secureAddToCart = (id,name,price,image) => {
+  if (!currentUser) return location.href="login.html";
+  let cart = getCart();
+  const qty = parseInt(document.getElementById("qty-"+id).textContent);
+  const item = cart.find(i=>i.id===id);
+  item ? item.qty+=qty : cart.push({id,name,price,image,qty});
+  saveCart(cart);
+  alert("Added to cart 🛒");
+};
+
+window.secureBuyNow = (id,name,price,image) => {
+  if (!currentUser) return location.href="login.html";
+  const qty = parseInt(document.getElementById("qty-"+id).textContent);
+  localStorage.setItem("cart", JSON.stringify([{id,name,price,image,qty}]));
+  location.href="checkout.html";
+};
+
+/* ================= SIDEBAR ================= */
+window.toggleMenu = () => {
+  const s = document.getElementById("sidebar");
+  s.style.display = s.style.display === "block" ? "none" : "block";
+};
+
+updateCartBadge();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Payment Successful | Glam Heaven</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+}
+
+/* HEADER */
+header {
+  background: #000;
+  padding: 12px 20px;
+}
+
+header img {
+  height: 45px;
+}
+
+/* SUCCESS CONTAINER */
+.success-container {
+  max-width: 700px;
+  margin: 100px auto;
+  background: #fff;
+  padding: 50px 30px;
+  border-radius: 16px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+  text-align: center;
+}
+
+/* ICON */
+.success-icon {
+  font-size: 80px;
+  color: #2ecc71;
+  margin-bottom: 20px;
+}
+
+/* TEXT */
+.success-container h1 {
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.success-container p {
+  color: #555;
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+
+/* INFO BOX */
+.info-box {
+  background: #f9f9f9;
+  border-radius: 10px;
+  padding: 15px;
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 30px;
+}
+
+/* BUTTON */
+.back-btn {
+  background: #910101;
+  color: white;
+  padding: 14px 30px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.back-btn:hover {
+  background: #5c0000;
+}
+
+/* FOOTER */
+.footer-note {
+  margin-top: 25px;
+  font-size: 13px;
+  color: #888;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="lo.png" alt="Glam Heaven">
+</header>
+
+<div class="success-container">
+
+  <div class="success-icon">
+    <i class="fa-solid fa-circle-check"></i>
+  </div>
+
+  <h1>Payment Successful 🎉</h1>
+  <p>Thank you for shopping with <strong>Glam Heaven</strong></p>
+
+  <div class="info-box">
+    Your order has been placed successfully.<br>
+    Payment confirmation will be verified shortly by our team.
+  </div>
+
+  <a href="product.html" class="back-btn">
+    Continue Shopping
+  </a>
+
+  <div class="footer-note">
+    You will be redirected automatically in a few seconds…
+  </div>
+
+</div>
+
+<script>
+  // Auto redirect after 6 seconds
+  setTimeout(() => {
+    window.location.href = "product.html";
+  }, 6000);
+</script>
+
+</body>
+</html>

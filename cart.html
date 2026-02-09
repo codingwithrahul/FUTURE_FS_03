@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Your Cart | Glam Heaven</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body {
+  background: #f4f4f4;
+  font-family: Arial, sans-serif;
+  margin: 0;
+}
+
+/* HEADER */
+header {
+  background: #000;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+}
+
+header img {
+  height: 45px;
+}
+
+/* CART CONTAINER */
+.cart-container {
+  max-width: 1000px;
+  margin: 50px auto;
+  background: #fff;
+  padding: 30px;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+}
+
+.cart-title {
+  font-size: 28px;
+  margin-bottom: 25px;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 15px;
+}
+
+/* CART ITEM */
+.cart-item {
+  display: grid;
+  grid-template-columns: 90px 1fr 140px;
+  gap: 20px;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.cart-item img {
+  width: 90px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+/* ITEM INFO */
+.cart-info strong {
+  font-size: 16px;
+}
+
+.cart-info .price {
+  color: #910101;
+  font-weight: bold;
+  margin-top: 6px;
+}
+
+/* QTY CONTROLS */
+.qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qty-btn {
+  background: #000;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.qty-btn:hover {
+  background: #333;
+}
+
+.qty-number {
+  font-weight: bold;
+}
+
+/* REMOVE */
+.remove-btn {
+  color: #910101;
+  font-size: 14px;
+  cursor: pointer;
+  margin-top: 8px;
+  display: inline-block;
+}
+
+/* SUMMARY */
+.cart-summary {
+  margin-top: 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.total {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+/* CHECKOUT BUTTON */
+.checkout-btn {
+  background: #910101;
+  color: white;
+  padding: 14px 34px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.checkout-btn:hover {
+  background: #5c0000;
+}
+
+/* EMPTY CART */
+.empty-cart {
+  text-align: center;
+  padding: 60px 0;
+  color: #666;
+}
+
+@media (max-width: 768px) {
+  .cart-item {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .qty-controls {
+    justify-content: center;
+  }
+
+  .cart-summary {
+    flex-direction: column;
+    gap: 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="lo.png" alt="Glam Heaven">
+</header>
+
+<div class="cart-container">
+  <div class="cart-title">🛒 Your Cart</div>
+
+  <div id="cartItems"></div>
+
+  <div class="cart-summary">
+    <div class="total">Total: ₹<span id="cartTotal">0</span></div>
+    <button class="checkout-btn" onclick="goCheckout()">Proceed to Checkout</button>
+  </div>
+</div>
+
+<script>
+function getCart() {
+  return JSON.parse(localStorage.getItem("cart")) || [];
+}
+
+function saveCart(cart) {
+  localStorage.setItem("cart", JSON.stringify(cart));
+  loadCart();
+}
+
+function loadCart() {
+  const cart = getCart();
+  const container = document.getElementById("cartItems");
+  const totalEl = document.getElementById("cartTotal");
+
+  container.innerHTML = "";
+  let total = 0;
+
+  if (cart.length === 0) {
+    container.innerHTML = `
+      <div class="empty-cart">
+        <h3>Your cart is empty</h3>
+        <p>Add products to continue shopping</p>
+      </div>
+    `;
+    totalEl.textContent = "0";
+    return;
+  }
+
+  cart.forEach(item => {
+    total += item.price * item.qty;
+
+    container.innerHTML += `
+      <div class="cart-item">
+        <img src="${item.image}">
+        <div class="cart-info">
+          <strong>${item.name}</strong>
+          <div class="price">₹${item.price}</div>
+          <span class="remove-btn" onclick="removeItem('${item.id}')">
+            Remove
+          </span>
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="changeQty('${item.id}', -1)">−</button>
+          <span class="qty-number">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
+        </div>
+      </div>
+    `;
+  });
+
+  totalEl.textContent = total;
+}
+
+function changeQty(id, change) {
+  let cart = getCart();
+  const item = cart.find(p => p.id === id);
+  if (!item) return;
+
+  item.qty += change;
+  if (item.qty <= 0) {
+    cart = cart.filter(p => p.id !== id);
+  }
+  saveCart(cart);
+}
+
+function removeItem(id) {
+  let cart = getCart().filter(p => p.id !== id);
+  saveCart(cart);
+}
+
+function goCheckout() {
+  window.location.href = "checkout.html";
+}
+
+loadCart();
+</script>
+
+</body>
+</html>

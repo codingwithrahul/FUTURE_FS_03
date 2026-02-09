@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Track Order | Glam Heaven</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .track-container {
+      max-width: 900px;
+      margin: 80px auto;
+      padding: 30px;
+    }
+
+    .track-box {
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,.1);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 12px 20px;
+      background: #910101;
+      color: #fff;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .order {
+      margin-top: 25px;
+      padding: 20px;
+      border-radius: 10px;
+      background: #f9f9f9;
+    }
+
+    .item {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .item img {
+      width: 50px;
+      height: 50px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+
+    .status {
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .Pending { color: orange; }
+    .Confirmed { color: blue; }
+    .Delivered { color: green; }
+    .Cancel\ Requested { color: red; }
+    .Cancelled { color: darkred; }
+  </style>
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header>
+  <img src="lo.png" alt="Glam Heaven" class="logo" />
+
+  <div class="header-right">
+
+    <!-- 🔔 Notification -->
+    <div class="icon-wrap" id="notifyWrap">
+      <i class="fa-solid fa-bell top-icon" id="notifyIcon"></i>
+      <span class="icon-badge" id="notifyBadge">0</span>
+    </div>
+
+    <!-- 🛒 Cart -->
+    <div class="icon-wrap" id="cartWrap">
+      <i class="fa-solid fa-cart-shopping top-icon" id="cartIcon"></i>
+      <span class="icon-badge" id="cartBadge">0</span>
+    </div>
+
+    <!-- 👤 Profile -->
+    <i class="fa-solid fa-user top-icon" id="profileIcon"></i>
+
+    <!-- ☰ Hamburger -->
+    <span class="menu-icon" onclick="toggleMenu()">&#9776;</span>
+  </div>
+</header>
+
+<!-- ================= SIDEBAR ================= -->
+<div class="menu-overlay" id="sidebar">
+  <button class="close-button" onclick="toggleMenu()">×</button>
+
+  <div class="menu-image">
+    <img src="menu1.jpg" alt="Sidebar Background" />
+
+    <div class="menu-links">
+
+      <div id="userInfo" style="display:none; color:white; margin-bottom:20px;">
+        <strong id="userName"></strong><br>
+        <small id="userEmail"></small>
+        <hr style="margin:15px 0; border-color:#555;">
+      </div>
+
+      <a href="index.html">HOME</a>
+      <a href="story.html">OUR STORY</a>
+      <a href="team.html">OUR TEAM</a>
+      <a href="service.html">OUR SERVICES</a>
+      <a href="product.html">PRODUCTS</a>
+      <a href="appointment.html">BOOK APPOINTMENT</a>
+      <a href="contact.html">CONTACT</a>
+
+      <a href="login.html" id="loginLink">LOGIN</a>
+
+      <hr id="userDivider" style="display:none; margin:15px 0; border-color:#555;">
+      <a href="dashboard.html" id="dashboardLink" style="display:none;">MY DASHBOARD</a>
+
+      <hr id="adminDivider" style="display:none; margin:15px 0; border-color:#555;">
+      <a href="admin.html" id="adminLink" style="display:none;">ADMIN DASHBOARD</a>
+
+      <a href="javascript:void(0)" id="logoutLink" style="display:none;">LOGOUT</a>
+    </div>
+  </div>
+</div>
+
+<!-- 🔥 FIREBASE TRACK ORDERS -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    query,
+    where,
+    getDocs,
+    updateDoc,
+    doc
+  } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCStPpJ8VAUMWmdBBpSsEQ05tSTUGLNM5I",
+    authDomain: "glam-heaven.firebaseapp.com",
+    projectId: "glam-heaven",
+    appId: "1:173688696270:web:8761bb69237cdec3ae8f9f"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const results = document.getElementById("results");
+
+  window.trackOrder = async () => {
+    const phone = document.getElementById("phone").value.trim();
+    results.innerHTML = "";
+
+    if (!phone) {
+      alert("Please enter phone number");
+      return;
+    }
+
+    const q = query(
+      collection(db, "orders"),
+      where("phone", "==", phone)
+    );
+
+    const snapshot = await getDocs(q);
+
+    if (snapshot.empty) {
+      results.innerHTML = "<p>No orders found</p>";
+      return;
+    }
+
+    snapshot.forEach(docSnap => {
+      const o = docSnap.data();
+      const orderId = docSnap.id;
+
+      let itemsHTML = "";
+      o.items.forEach(i => {
+        itemsHTML += `
+          <div class="item">
+            <img src="${i.image}">
+            <div>
+              ${i.name}<br>
+              ₹${i.price} × ${i.qty}
+            </div>
+          </div>
+        `;
+      });
+
+      results.innerHTML += `
+        <div class="order">
+          <p><strong>Name:</strong> ${o.name}</p>
+          <p><strong>Address:</strong> ${o.address}</p>
+
+          ${itemsHTML}
+
+          <p class="status ${o.status}">
+            Status: ${o.status}
+          </p>
+
+          ${
+            o.status === "Pending" || o.status === "Confirmed"
+              ? `
+                <button
+                  onclick="requestCancel('${orderId}')"
+                  style="margin-top:10px;background:#444;color:#fff;padding:8px;border:none;">
+                  Request Cancel
+                </button>
+              `
+              : ""
+          }
+        </div>
+      `;
+    });
+  };
+
+  // 🔴 CANCEL REQUEST
+  window.requestCancel = async (orderId) => {
+    if (!confirm("Are you sure you want to cancel this order?")) return;
+
+    await updateDoc(doc(db, "orders", orderId), {
+      status: "Cancel Requested"
+    });
+
+    alert("Cancel request sent to admin");
+    trackOrder(); // refresh
+  };
+</script>
+
+</body>
+</html>
